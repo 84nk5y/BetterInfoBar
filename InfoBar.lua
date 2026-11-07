@@ -4,12 +4,10 @@ local TO_HOURS = 3600 -- seconds
 local FPS_UPDATERATE = 0.5
 local TOKEN_UPDATE_RATE = 5 * 60
 
-
-
 BIB_SavedVars = BIB_SavedVars or { Char = {}, History = {} }
-local SavedVars_Chars = BIB_SavedVars["Char"]
+local SavedVars_Chars = BIB_SavedVars.Char
 local SavedVars_Player = nil
-local SavedVars_History = BIB_SavedVars["History"]
+local SavedVars_History = BIB_SavedVars.History
 local SavedVars_PreviousMonth = nil
 local SavedVars_CurrentMonth = nil
 
@@ -57,8 +55,8 @@ end
 
 function InfoBarFrameMixin:OnEvent(event, ...)
     if event == "VARIABLES_LOADED" then
-        SavedVars_Chars = BIB_SavedVars["Char"]
-        SavedVars_History = BIB_SavedVars["History"]
+        SavedVars_Chars = BIB_SavedVars.Char
+        SavedVars_History = BIB_SavedVars.History
     elseif event == "PLAYER_ENTERING_WORLD" then
         local isInitialLogin, isReloadingUi = ...
         if isInitialLogin or isReloadingUi then
@@ -97,12 +95,16 @@ function InfoBarFrameMixin:OnEvent(event, ...)
             RequestTimePlayed()
 
             if self.fpsTicker then self.fpsTicker:Cancel() end
-            if self.tokenTicker then self.tokenTicker:Cancel() end
 
             self.fpsTicker = C_Timer.NewTicker(FPS_UPDATERATE, function() self:UpdateFps() end)
-            self.tokenTicker = C_Timer.NewTicker(TOKEN_UPDATE_RATE, function() self:UpdateTokenPrice() end)
 
-            C_Timer.After(60, function() self:UpdateTokenPrice() end)
+            if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
+                if self.tokenTicker then self.tokenTicker:Cancel() end
+
+                self.tokenTicker = C_Timer.NewTicker(TOKEN_UPDATE_RATE, function() self:UpdateTokenPrice() end)
+
+                C_Timer.After(60, function() self:UpdateTokenPrice() end)
+            end
 
             self:UnregisterEvent("PLAYER_ENTERING_WORLD")
         end
