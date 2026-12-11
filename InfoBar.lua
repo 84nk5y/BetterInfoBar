@@ -64,10 +64,12 @@ function InfoBarFrameMixin:OnEvent(event, ...)
             self.day = tonumber(curDate.monthDay)
             self.month = tonumber(curDate.month)
             self.year = tonumber(curDate.year)
-            self.playerName = UnitName("player")
 
-            if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
-                self.playerName = GetRealmName().."-"..self.playerName
+            local firstName, lastName = UnitName("player")
+            if not lastName then
+                self.playerName = GetRealmName().."-"..firstName
+            else
+                self.playerName = firstName.." "..lastName
             end
 
             SavedVars_Chars[self.playerName] = SavedVars_Chars[self.playerName] or {}
