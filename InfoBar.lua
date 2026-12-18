@@ -1,13 +1,14 @@
+local ADDON_NAME = ...
+
 local TO_YEARS = 31536000 -- 365 days * 24 hours * 3600 seconds
 local TO_DAYS = 86400 -- 24 hours * 3600 seconds
 local TO_HOURS = 3600 -- seconds
 local FPS_UPDATERATE = 0.5
 local TOKEN_UPDATE_RATE = 5 * 60
 
-BIB_SavedVars = BIB_SavedVars or { Char = {}, History = {} }
-local SavedVars_Chars = BIB_SavedVars.Char
+local SavedVars_Chars = nil
 local SavedVars_Player = nil
-local SavedVars_History = BIB_SavedVars.History
+local SavedVars_History = nil
 local SavedVars_PreviousMonth = nil
 local SavedVars_CurrentMonth = nil
 
@@ -43,10 +44,9 @@ function InfoBarFrameMixin:OnLoad()
     self:SetBackdrop(backdrop_header)
     self:SetBackdropBorderColor(0.5, 0.5, 0.5)
     self:SetBackdropColor(0.5, 0.5, 0.5, 1)
-
     self:SetFrameStrata("BACKGROUND")
 
-    self:RegisterEvent("VARIABLES_LOADED")
+    self:RegisterEvent("ADDON_LOADED")
     self:RegisterEvent("PLAYER_ENTERING_WORLD")
     self:RegisterEvent("PLAYER_MONEY")
     self:RegisterEvent("PLAYER_XP_UPDATE")
@@ -54,7 +54,10 @@ function InfoBarFrameMixin:OnLoad()
 end
 
 function InfoBarFrameMixin:OnEvent(event, ...)
-    if event == "VARIABLES_LOADED" then
+    if event == "ADDON_LOADED" and ... == ADDON_NAME then
+        self:UnregisterEvent("ADDON_LOADED")
+
+        BIB_SavedVars = BIB_SavedVars or { Char = {}, History = {} }
         SavedVars_Chars = BIB_SavedVars.Char
         SavedVars_History = BIB_SavedVars.History
     elseif event == "PLAYER_ENTERING_WORLD" then
